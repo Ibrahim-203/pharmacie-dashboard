@@ -13,6 +13,7 @@ import PublicRoute from "./components/routing/PublicRoute";
 import ToastContainer from "./components/ui/ToastContainer";
 import PharmPage from "./pages/PharmPage";
 import RegionPage from "./pages/RegionPage";
+import GardePage from "./pages/GardePage";
 
 export default function App() {
   return (
@@ -33,6 +34,7 @@ export default function App() {
               <Route path="pharmacy" element={<PharmPage />} />
               <Route path="region" element={<RegionPage />} />
               <Route path="settings" element={<SettingsPage />} />
+              <Route path="garde" element={<GardePage />} />
             </Route>
           </Route>
 

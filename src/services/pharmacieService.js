@@ -63,5 +63,10 @@ export const pharmacieService = {
   getNearestGarde: async (lat, lng) => {
     const response = await api.get(`/gardes/nearest?lat=${lat}&lng=${lng}`);
     return response.data;
-  }
+  },
+  // 🔹 Récupérer les pharmacies par région
+  getPharmaciesByRegion: async (regionId) => {
+  const response = await api.get(`/pharmacies/region/${regionId}`);
+  return response.data;
+}
 };

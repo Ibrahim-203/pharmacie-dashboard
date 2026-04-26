@@ -26,4 +26,9 @@ export const NAV_ITEMS = [
     label: "Region",
     icon: icons.fileIcon,
   },
+    {
+    id: "garde",
+    label: "Garde",
+    icon: icons.fileIcon,
+  },
 ];

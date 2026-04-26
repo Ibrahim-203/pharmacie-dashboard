@@ -121,7 +121,7 @@ const PharmPage = () => {
             telephone: selectedPharmacie.telephone,
             regionId: selectedPharmacie.region.id,
             image: null,
-            initialPreview: selectedPharmacie.image
+            initialPreview: selectedPharmacie.image != "null" ? selectedPharmacie.image : null
         })
     }
 
@@ -267,7 +267,7 @@ const PharmPage = () => {
                                 name="telephone"
                                 value={pharmacieData.telephone}
                             />
-                            <SelectGroup defaultValue={isEditedPharmacie && pharmacieData.regionId} label="Region" type="text" data={regions} onChange={handleChange} name="regionId" />
+                            <SelectGroup defaultValue={isEditedPharmacie && pharmacieData.regionId} label="Region" type="text"  data={regions} value={pharmacieData.regionId} onChange={handleChange} name="regionId" />
                         </div>
 
                         <div>

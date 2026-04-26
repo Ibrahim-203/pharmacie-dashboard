@@ -6,9 +6,9 @@ const SelectGroup = ({ label, onChange, defaultValue ,marginBottom = 0, data, ..
         <div style={{ marginBottom: `${marginBottom}` }}>
             <label className='block text-xs font-medium mb-1.5' style={{ display: "block", fontSize: 12, fontWeight: 500, color: COLORS.textMuted, marginBottom: 6 }}>{label}</label>
             <select onChange={onChange} value={defaultValue || ""} className="w-full px-4 py-3 border border-[#e2e8f0] rounded-2xl focus:outline-none focus:border-[#1a56db]" {...props}>
-                <option value="">Sélectionnez une option</option>
+                <option value="" disabled>Sélectionnez une option</option>
                 {data.map((option) => (
-                    <option key={option.value} selected = {defaultValue == option.value} value={option.value}>
+                    <option key={option.value} value={option.value}>
                         {option.label}
                     </option>
                 ))}
