@@ -10,17 +10,20 @@ export function AuthProvider({ children }) {
     useEffect(()=>{
         const savedUser = localStorage.getItem('user');
         if(savedUser){
+            const userJson = JSON.parse(savedUser)
             // eslint-disable-next-line react-hooks/set-state-in-effect
-            setUser(JSON.parse(savedUser))
+            setUser(userJson.user)
             setIsLoggedIn(true)
         }
         setLoading(false)
     },[])
 
     const login = (userData)=>{
+        console.log(userData.user);
         setUser(userData)
         setIsLoggedIn(true)
         localStorage.setItem('user', JSON.stringify(userData))
+
         localStorage.setItem('token', userData.token)
     }
 
@@ -28,6 +31,7 @@ export function AuthProvider({ children }) {
         setUser(null)
         setIsLoggedIn(false)
         localStorage.removeItem('token')
+        localStorage.removeItem('user')
     }
 
     const values = {

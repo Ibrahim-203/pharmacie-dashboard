@@ -53,7 +53,7 @@ export default function Modal({
   const sizeClasses = {
     sm: "max-w-sm",
     md: "max-w-lg",
-    lg: "max-w-2xl",
+    lg: "max-w-xl",
     xl: "max-w-4xl",
   };
 

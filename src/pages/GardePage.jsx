@@ -11,6 +11,9 @@ import DataTable from '../components/ui/DataTable';
 import { useReactToPrint } from "react-to-print";
 import { useRef } from "react";
 import logo from "../assets/app-logo.png";
+import Modal from '../components/ui/Modal';
+import { gardeService } from '../services/gardeService';
+import { useToast } from '../contexts/ToastContext';
 
 function SortableItem({ id, index }) {
     const { ref } = useSortable({ id, index });
@@ -29,9 +32,18 @@ const GardePage = () => {
     const [pharmacies, setPharmacies] = useState([]);
     const [garde, setGarde] = useState([]);
     const [gardeDay, setGardeDay] = useState(14);
+    const [isAddModalOpen, setIsAddModalOpen] = useState(false);
+    const [gardesDB, setGardesDB] = useState([]);
+    const { success, error } = useToast()
+    
     const contentRef = useRef(null);
     const reactToPrintFn = useReactToPrint({ contentRef });
 
+
+    const handlegenereteGarde = () => {
+        setIsAddModalOpen(true);
+        setGarde(generateGarde(year, pharmacies, gardeDay));
+    }
 
     const generateGarde = (year, pharmacies, interval = 14) => {
 
@@ -52,8 +64,8 @@ const GardePage = () => {
                 id: pharmacies[i % pharmacies.length]["id"],
                 regionId: selectedRegion,
                 pharmacie: pharmacies[i % pharmacies.length]["nom"],
-                startDate: currentDate.toLocaleDateString(),
-                endDate: nextDate.toLocaleDateString()
+                startDate: currentDate.toLocaleDateString().split('/').reverse().join('-'),
+                endDate: nextDate.toLocaleDateString().split('/').reverse().join('-')
             }
             garde.push(currentGarde)
             currentDate = new Date(nextDate)
@@ -61,6 +73,24 @@ const GardePage = () => {
             i++
         }
         return garde
+    }
+
+    const postGarde = async () => {
+        const gardesToPost = garde.map((g) => ({
+            regionId: g.regionId,
+            pharmacieId: g.id,
+            dateDebut: g.startDate,
+            dateFin: g.endDate
+        }));
+
+        try{
+            await gardeService.createManyGardes(gardesToPost);
+            loadGardes(selectedRegion);
+            success("Gardes enregistrées avec succès !");
+        }catch(err){
+            error("Erreur lors de l'enregistrement des gardes :");
+            console.error("Erreur lors de l'enregistrement des gardes :", err);
+        }
     }
 
     const getAllRegions = async () => {
@@ -78,6 +108,17 @@ const GardePage = () => {
         setPharmacies(data);
     };
 
+    const loadGardes = async (regionId) => {
+  const data = await gardeService.getGardesByRegionAndYear(regionId, 2026);
+  setGardesDB(data.map(garde => ({
+    id: garde.id,
+    regionId: garde.regionId,
+    pharmacie: garde.pharmacie.nom,
+    startDate: garde.dateDebut.split('T')[0],
+    endDate: garde.dateFin.split('T')[0]
+  })));
+};
+
     useEffect(() => {
         // eslint-disable-next-line react-hooks/set-state-in-effect
         getAllRegions();
@@ -91,6 +132,8 @@ const GardePage = () => {
         if (selectedRegion) {
             // eslint-disable-next-line react-hooks/set-state-in-effect
             loadPharmacies(selectedRegion);
+            loadGardes(selectedRegion);
+
         }
 
     }, [selectedRegion]);
@@ -166,16 +209,17 @@ const GardePage = () => {
                         </div> : ""}
                 </div>
                 <div className='flex justify-end'>
-                    {selectedRegion && <button className='bg-green-500 text-white px-4 py-2 rounded-md mt-4' onClick={() => setGarde(generateGarde(year, pharmacies, gardeDay))}>Générer la garde</button>}
+                    {garde.length > 0 && gardesDB.length <= 0 && <button className='bg-blue-500 text-white px-4 py-2 rounded-md mt-4 mr-2' onClick={() => setIsAddModalOpen(true)}>Voir la liste de garde</button>}
+                    {selectedRegion && <button className='bg-green-500 text-white px-4 py-2 rounded-md mt-4' onClick={handlegenereteGarde}>Générer la garde</button>}
                 </div>
             </Card>
-            {garde.length > 0 && <div className='mt-6'>
+            {gardesDB.length > 0 && <div className='mt-6'>
                 <div className='flex justify-end'>
                     <button className='bg-green-500 rounded-md px-2 py-1 mb-2 text-white' onClick={reactToPrintFn}>Imprimer</button>
                 </div>
                 <DataTable
                     columns={columns}
-                    data={garde || []}
+                    data={gardesDB || []}
                     keyField="id"
                     itemsPerPage={5}
                     searchable={true}
@@ -202,12 +246,49 @@ const GardePage = () => {
                         <DataTable
                             searchable={false}
                             columns={columns}
-                            data={garde}
-                            itemsPerPage={garde.length} // 🔥 toutes les lignes
+                            data={gardesDB || []}
+                            itemsPerPage={gardesDB.length} // 🔥 toutes les lignes
                         />
                     </div>
                 </div>
             </div>
+            <Modal
+                isOpen={isAddModalOpen}
+                onClose={() => setIsAddModalOpen(false)}
+                title="Liste de garde"
+                size="xl"
+            >
+                <div className="space-y-6 py-2">
+                    <DataTable
+                        columns={columns}
+                        data={garde || []}
+                        keyField="id"
+                        itemsPerPage={5}
+                        searchable={true}
+                        searchPlaceholder="Rechercher par pharmacie..."
+                        onRowClick={(row) => console.log("Ligne cliquée :", row)}
+                    />
+
+                    <div className="flex justify-end gap-3 pt-6">
+                        <div>
+                        <button
+                            onClick={() => setIsAddModalOpen(false)}
+                            className="flex-1 py-3 px-2 border border-[#e2e8f0] rounded-2xl font-medium text-gray-600 hover:bg-gray-50 transition-colors"
+                        >
+                            Annuler
+                        </button>
+                        </div>
+                        <div>
+                        <button
+                            onClick={postGarde}
+                            className="flex-1 py-3 px-2 bg-[#1a56db] hover:bg-[#1e40af] text-white rounded-2xl font-medium transition-colors"
+                        >
+                            Enregistrer
+                        </button>
+                        </div>
+                    </div>
+                </div>
+            </Modal>
         </div>
     );
 };

@@ -3,7 +3,7 @@ import { COLORS } from "../constants/colors";
 import KpiCard from "../components/ui/KpiCard";
 import MiniBarChart from "../components/ui/MiniBarChart";
 import Avatar from "../components/ui/Avatar";
-
+import OpeningHours from "../components/ui/OpeningHours";
 export default function DashboardPage() {
   const revenueData = [32, 45, 38, 60, 55, 72, 68, 80, 74, 90, 85, 98];
   const usersData = [10, 18, 14, 22, 19, 28, 25, 35, 30, 40, 38, 45];
@@ -82,6 +82,10 @@ export default function DashboardPage() {
             <span className="text-sm text-[#94a3b8] whitespace-nowrap">{item.time}</span>
           </div>
         ))}
+      </div>
+      <div>
+        
+<OpeningHours />
       </div>
     </div>
   );

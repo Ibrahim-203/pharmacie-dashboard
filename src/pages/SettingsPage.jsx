@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { COLORS } from "../constants/colors";
 import Avatar from "../components/ui/Avatar";
 import { icons } from "../constants/icons";
@@ -7,7 +7,9 @@ import { useAuth } from "../contexts/AuthContext";
 export default function SettingsPage() {
   const [activeTab, setActiveTab] = useState("profile");
   const {user} = useAuth()
-
+useEffect(()=>{
+  console.log("User information : ", user);
+}, [])
   const tabs = [
     { id: "profile", label: "Profil" },
     { id: "security", label: "Sécurité" },
@@ -65,14 +67,14 @@ export default function SettingsPage() {
           <div style={{ background: COLORS.bgCard, border: `1px solid ${COLORS.border}`, borderRadius: 12, padding: 24 }}>
             <h2 style={{ margin: "0 0 20px", fontSize: 15, fontWeight: 600, color: COLORS.text }}>Informations personnelles</h2>
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16, marginBottom: 16 }}>
-              {[["Prénom", user.name.split(' ').slice(1,3).join(' ')], ["Nom", user.name.split(' ')[0]]].map(([label, val]) => (
+              {[["Prénom", user?.nom.split(' ').slice(1,3).join(' ')], ["Nom", user?.nom.split(' ')[0]]].map(([label, val]) => (
                 <div key={label}>
                   <label style={{ display: "block", fontSize: 12, fontWeight: 500, color: COLORS.textMuted, marginBottom: 6 }}>{label}</label>
                   <input defaultValue={val} style={{ width: "100%", padding: "9px 12px", border: `1px solid ${COLORS.border}`, borderRadius: 8, fontSize: 14, color: COLORS.text, outline: "none", boxSizing: "border-box" }} />
                 </div>
               ))}
             </div>
-            {[["Email", user.email], ["Poste", user.role], ["Entreprise", "Nada"]].map(([label, val]) => (
+            {[["Email", user?.email], ["Poste", user?.role], ["Entreprise", "Nada"]].map(([label, val]) => (
               <div key={label} style={{ marginBottom: 16 }}>
                 <label style={{ display: "block", fontSize: 12, fontWeight: 500, color: COLORS.textMuted, marginBottom: 6 }}>{label}</label>
                 <input defaultValue={val} style={{ width: "100%", padding: "9px 12px", border: `1px solid ${COLORS.border}`, borderRadius: 8, fontSize: 14, color: COLORS.text, outline: "none", boxSizing: "border-box" }} />

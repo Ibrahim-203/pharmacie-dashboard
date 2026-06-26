@@ -14,6 +14,7 @@ import ToastContainer from "./components/ui/ToastContainer";
 import PharmPage from "./pages/PharmPage";
 import RegionPage from "./pages/RegionPage";
 import GardePage from "./pages/GardePage";
+import SessionPage from "./pages/SessionPage";
 
 export default function App() {
   return (
@@ -28,6 +29,7 @@ export default function App() {
 
           {/* Routes protégées */}
           <Route element={<PrivateRoute />}>
+          <Route path="session-expired" element={<SessionPage />} />
             <Route path="/" element={<AdminLayout />}>
               <Route index element={<DashboardPage />} />
               <Route path="users" element={<UsersPage />} />

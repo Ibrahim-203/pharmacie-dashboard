@@ -32,6 +32,7 @@ const PharmPage = () => {
         longitude: '',
         telephone: '',
         regionId: '',
+        isPermanentGarde: false,
         image: null
     })
     const handleChange = (e) => {
@@ -58,21 +59,21 @@ const PharmPage = () => {
         setLoading(true);
         setProgress(0)
         try {
-            if(isEditedPharmacie) {
+            if (isEditedPharmacie) {
                 const response = await pharmacieService.updatePharmacie(
                     pharmacieSelected.id,
                     pharmacieData,
                     (percent) => setProgress(percent)
                 );
-            console.log(response);
-            success("Pharmacie ajoutée avec succès !");
-            }else{
+                console.log(response);
+                success("Pharmacie ajoutée avec succès !");
+            } else {
                 const response = await pharmacieService.createPharmacie(
-                pharmacieData,
-                (percent) => setProgress(percent)
-            );
-            console.log(response);
-            success("Pharmacie modifiée avec succès !");
+                    pharmacieData,
+                    (percent) => setProgress(percent)
+                );
+                console.log(response);
+                success("Pharmacie modifiée avec succès !");
             }
             setIsAddModalOpen(false);
             getAllPharmacies();
@@ -120,6 +121,7 @@ const PharmPage = () => {
             longitude: selectedPharmacie.longitude,
             telephone: selectedPharmacie.telephone,
             regionId: selectedPharmacie.region.id,
+            isPermanentGarde: selectedPharmacie.isPermanentGarde,
             image: null,
             initialPreview: selectedPharmacie.image != "null" ? selectedPharmacie.image : null
         })
@@ -144,6 +146,7 @@ const PharmPage = () => {
             longitude: '',
             telephone: '',
             regionId: '',
+            isPermanentGarde: false,
             image: null
         })
         setIsAddModalOpen(true)
@@ -220,7 +223,7 @@ const PharmPage = () => {
             <Modal
                 isOpen={isAddModalOpen}
                 onClose={() => setIsAddModalOpen(false)}
-                title={isEditedPharmacie ? `Modifier ${pharmacieData.nom}` :"Ajouter un nouvel pharmacie"}
+                title={isEditedPharmacie ? `Modifier ${pharmacieData.nom}` : "Ajouter un nouvel pharmacie"}
                 size="md"
             >
                 <div className="space-y-6 py-2">
@@ -267,8 +270,22 @@ const PharmPage = () => {
                                 name="telephone"
                                 value={pharmacieData.telephone}
                             />
-                            <SelectGroup defaultValue={isEditedPharmacie && pharmacieData.regionId} label="Region" type="text"  data={regions} value={pharmacieData.regionId} onChange={handleChange} name="regionId" />
+                            <SelectGroup defaultValue={isEditedPharmacie && pharmacieData.regionId} label="Region" type="text" data={regions} value={pharmacieData.regionId} onChange={handleChange} name="regionId" />
                         </div>
+                        <label className="flex items-center gap-2">
+                            <input
+                                type="checkbox"
+                                checked={pharmacieData.isPermanentGarde}
+                                onChange={(e) =>
+                                    setPharmacieData(prev => ({
+                                        ...prev,
+                                        isPermanentGarde: e.target.checked
+                                    }))
+                                }
+                            />
+
+                            Garde permanente
+                        </label>
 
                         <div>
                             <ImageUpload
@@ -300,7 +317,7 @@ const PharmPage = () => {
                             onClick={postPharmacie}
                             className="flex-1 py-3 bg-[#1a56db] hover:bg-[#1e40af] text-white rounded-2xl font-medium transition-colors"
                         >
-                            {isEditedPharmacie ? "Modifer la pharmacie" :"Créer la pharmacie"}
+                            {isEditedPharmacie ? "Modifer la pharmacie" : "Créer la pharmacie"}
                         </button>
                     </div>
                 </div>
